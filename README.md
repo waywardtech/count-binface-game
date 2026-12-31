@@ -112,6 +112,15 @@ through SkoolKit's simulator against the real Sinclair ROM — 93 checks, and
 [screenshots and a recording](spectrum/screenshots/) of a full race. Attribute
 clash is not a bug. It is a 48K Spectrum.
 
+## Documentation
+
+| | |
+| --- | --- |
+| [CHANGELOG.md](CHANGELOG.md) | what changed in each release |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | how to help, and the one rule about keeping it satire |
+| [SECURITY.md](SECURITY.md) | what the game does on your machine: no server, no storage, no telemetry |
+| [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | symptoms and fixes, browser and Spectrum |
+
 ## A note on what this is
 
 This is **unofficial fan-made satire** and is not affiliated with, endorsed by
