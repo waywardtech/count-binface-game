@@ -1,0 +1,15 @@
+# Text files: normalise in the repo, check out native.
+*.js       text
+*.html     text
+*.css      text
+*.md       text
+*.py       text
+*.asm      text
+
+# The tape image and the raw code block must survive byte for byte,
+# or they will not load in an emulator.
+*.tap      binary
+*.bin      binary
+*.z80      binary
+*.png      binary
+*.gif      binary

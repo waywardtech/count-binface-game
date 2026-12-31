@@ -1,0 +1,186 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Count Binface - cabinet audit</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+  /* Same cabinet, bench lighting. This page is a test rig, not a toy. */
+  :root {
+    color-scheme: dark;
+    --ink: #0a0c11;
+    --cab: #16181f;
+    --bezel: #2e333f;
+    --sodium: #e8894a;
+    --cyan: #7fe0ff;
+    --green: #7ad47a;
+    --red: #e8544a;
+    --paper: #e8e4d8;
+    --grey: #8b8f98;
+    --dim: #565b66;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: "VT323", "Courier New", monospace;
+    font-size: 17px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 40px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  h1 {
+    font-family: "Press Start 2P", monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--paper);
+    margin: 0 0 4px;
+  }
+  .sub { color: var(--sodium); font-size: 16px; margin: 0 0 18px; }
+  /* the cabinet still has to run: the audit drives this canvas */
+  .stage {
+    border: 2px solid var(--bezel);
+    background: #000;
+    display: inline-block;
+    line-height: 0;
+    margin-bottom: 18px;
+  }
+  canvas { display: block; image-rendering: pixelated; width: 384px; height: 224px; }
+  /* kept out of sight: it is evidence, not decoration */
+  #cabinet { position: absolute; left: -10000px; top: 0; border: 0; }
+  #verdict {
+    font-family: "Press Start 2P", monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    padding: 12px 14px;
+    border: 2px solid var(--bezel);
+    background: var(--cab);
+    margin-bottom: 14px;
+  }
+  #verdict.good { border-color: var(--green); color: var(--green); }
+  #verdict.bad { border-color: var(--red); color: var(--red); }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { padding: 2px 0; border-bottom: 1px solid #1b1e26; display: flex; gap: 10px; }
+  li .mark { width: 14px; flex: none; }
+  li.ok .mark { color: var(--green); }
+  li.no { color: var(--red); }
+  li.no .mark { color: var(--red); }
+  li.note { color: var(--cyan); }
+  li .detail { color: var(--dim); }
+  .how { color: var(--grey); border-top: 1px solid #22262f; margin-top: 18px; padding-top: 12px; }
+  code { color: var(--cyan); }
+</style>
+
+<div class="wrap">
+  <h1>COUNT BINFACE &mdash; CABINET AUDIT</h1>
+  <p class="sub">The browser counterpart to spectrum/verify.py. The clock is stopped and the game is
+     stepped a frame at a time through every scene.</p>
+
+  <div class="stage"><canvas id="screen" width="384" height="224"></canvas></div>
+
+  <!-- the real cabinet, at phone width, so its head and its layout can be
+       inspected rather than this page's. The source is set in script, with a
+       cache buster: an audit that tests yesterday's copy of the page is worse
+       than no audit at all. -->
+  <iframe id="cabinet" width="375" height="700" title="index.html under inspection"></iframe>
+
+  <div id="verdict">RUNNING&hellip;</div>
+  <ol id="list"></ol>
+
+  <p class="how">
+    Run it with <code>python -m http.server 8765 --directory CountBinface-Game</code> and open
+    <code>/audit.html</code>. It plays a whole campaign, so it takes a few seconds. Results are also
+    returned by <code>CB.audit.run()</code> from the console.
+  </p>
+</div>
+
+<script>
+  /* the game, and the audit, always from disk - never from the cache */
+  var STAMP = Date.now();
+  ['core.js', 'content.js', 'game.js', 'audit.js'].forEach(function (f) {
+    document.write('<script src="' + f + '?t=' + STAMP + '"><\/script>');
+  });
+</script>
+<script>
+  (function () {
+    var canvas = document.getElementById('screen');
+    function go() {
+      window.CB.Display.init(canvas);
+      window.CB.start();
+      /* let both cabinets settle on the title before the audit takes the clock */
+      var frame = document.getElementById('cabinet');
+      var waited = false;
+      frame.src = 'index.html?audit=' + STAMP;
+      function begin() {
+        if (waited) return;
+        waited = true;
+        setTimeout(run, 150);
+      }
+      frame.addEventListener('load', begin);
+      setTimeout(begin, 4000);              /* the frame is evidence, not a dependency */
+
+      function run() {
+        var doc = null;
+        try { doc = frame.contentDocument; } catch (e) { doc = null; }
+        /* the page's own bytes, which is the only place its charset can be
+           read honestly */
+        var req = new XMLHttpRequest();
+        var html = null;
+        try {
+          req.open('GET', 'index.html?t=' + STAMP + '1', false);
+          req.send(null);
+          html = req.responseText;
+        } catch (e) { html = null; }
+        var out;
+        try {
+          out = window.CB.audit.run(doc, html);
+        } catch (err) {
+          document.getElementById('verdict').className = 'bad';
+          document.getElementById('verdict').textContent = 'AUDIT FAULT: ' + (err && err.message ? err.message : err);
+          throw err;
+        }
+        render(out);
+      }
+    }
+    function render(out) {
+      var list = document.getElementById('list');
+      out.results.forEach(function (r) {
+        var li = document.createElement('li');
+        li.className = r.note ? 'note' : (r.ok ? 'ok' : 'no');
+        var mark = document.createElement('span');
+        mark.className = 'mark';
+        mark.textContent = r.note ? '>' : (r.ok ? '✓' : '✗');
+        var name = document.createElement('span');
+        name.textContent = r.name;
+        li.appendChild(mark); li.appendChild(name);
+        if (r.detail) {
+          var d = document.createElement('span');
+          d.className = 'detail';
+          d.textContent = '— ' + r.detail;
+          li.appendChild(d);
+        }
+        list.appendChild(li);
+      });
+      /* hand the clock back: the cabinet should be playing when you look up,
+         which is itself a small check that the audit left it in one piece */
+      var L = window.CB.Loop;
+      if (L.updateFn && L.renderFn) L.start(L.updateFn, L.renderFn);
+
+      var v = document.getElementById('verdict');
+      if (out.failed.length) {
+        v.className = 'bad';
+        v.textContent = out.failed.length + ' FAILED OF ' + out.results.length;
+      } else {
+        v.className = 'good';
+        v.textContent = 'ALL ' + out.passed + ' CHECKS PASSED';
+      }
+    }
+    if (document.fonts && document.fonts.load) {
+      Promise.race([
+        Promise.all([document.fonts.load('8px "Press Start 2P"'), document.fonts.load('16px "VT323"')]),
+        new Promise(function (r) { setTimeout(r, 2500); })
+      ]).then(go, go);
+    } else { go(); }
+  })();
+</script>

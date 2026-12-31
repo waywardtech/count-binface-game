@@ -1,0 +1,298 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Count Binface</title>
+<meta name="claude:search" content="A satirical retro arcade platformer in which Count Binface races to Westminster. You run the Thames embankment, bolt footbridges across the gaps and parry pork pies back at rival candidates to cancel their war chests, then face the Commons and a final count. Pixel-art arcade cabinet with chiptune sound, played on the keyboard or with on-screen touch controls. The seat can never be won; that is the joke.">
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+  /* A 1993 seaside arcade cabinet that has somehow been issued a manifesto.
+     Single visual world on purpose: sodium orange on municipal grey, lit
+     from inside the screen. No light theme -- cabinets do not have one. */
+  :root {
+    color-scheme: dark;
+    --ink: #0a0c11;
+    --cab: #16181f;
+    --cab-hi: #262a34;
+    --cab-lo: #090a0e;
+    --bezel: #2e333f;
+    --sodium: #e8894a;
+    --sodium-dim: #8c4f33;
+    --cyan: #7fe0ff;
+    --gilt: #d4a93c;
+    --paper: #e8e4d8;
+    --grey: #8b8f98;
+    --dim: #565b66;
+    --font-arcade: "Press Start 2P", "Courier New", monospace;
+    --font-tele: "VT323", "Courier New", monospace;
+  }
+
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% 0%, #1d2029 0%, transparent 70%),
+      var(--ink);
+    color: var(--paper);
+    font-family: var(--font-tele);
+    font-size: 17px;
+    -webkit-font-smoothing: none;
+  }
+
+  .shell {
+    min-height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 18px 26px;
+  }
+
+  /* ---- marquee ---- */
+  .marquee {
+    width: 100%;
+    max-width: 1152px;
+    min-width: 0;
+    text-align: center;
+    border: 2px solid var(--bezel);
+    border-radius: 3px;
+    background: linear-gradient(180deg, #221a14 0%, #15110f 100%);
+    box-shadow: inset 0 0 26px rgba(232, 137, 74, 0.14);
+    padding-block: 11px;
+    padding-inline: 12px;
+  }
+  .marquee h1 {
+    margin: 0;
+    font-family: var(--font-arcade);
+    font-size: clamp(11px, 3.1vw, 19px);
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: var(--paper);
+    text-shadow: 0 0 10px rgba(232, 137, 74, 0.5);
+    text-wrap: balance;
+  }
+  .marquee h1 em {
+    display: block;
+    font-style: normal;
+    color: var(--sodium);
+    font-size: clamp(7px, 1.9vw, 11px);
+    letter-spacing: 0.17em;
+    margin-top: 8px;
+  }
+
+  /* ---- the cabinet ---- */
+  .cabinet {
+    width: 100%;
+    max-width: 1152px;
+    min-width: 0;
+    box-sizing: border-box;
+    background: linear-gradient(180deg, var(--cab-hi) 0%, var(--cab) 40%, var(--cab-lo) 100%);
+    border: 2px solid var(--bezel);
+    border-radius: 4px;
+    padding: clamp(8px, 1.6vw, 18px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  }
+  .screen {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 384 / 224;
+    background: #000;
+    border: 2px solid #05070a;
+    border-radius: 2px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    box-shadow:
+      inset 0 0 0 1px rgba(127, 224, 255, 0.07),
+      inset 0 0 44px rgba(0, 0, 0, 0.9);
+  }
+  canvas {
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    max-width: 100%;
+  }
+
+  /* ---- on-screen controls, for a phone held in two hands ---- */
+  .pad {
+    display: none;
+    width: 100%;
+    max-width: 560px;
+    min-width: 0;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: flex-end;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  @media (pointer: coarse) { .pad { display: flex; } }
+
+  .dpad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 46px); gap: 5px; }
+  .btns { display: grid; grid-template-columns: repeat(2, 56px); grid-template-rows: repeat(2, 46px); gap: 6px; }
+
+  .key {
+    appearance: none;
+    border: 2px solid var(--bezel);
+    border-radius: 4px;
+    background: linear-gradient(180deg, #262a34, #14161c);
+    color: var(--grey);
+    font-family: var(--font-arcade);
+    font-size: 8px;
+    line-height: 1.2;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #05070a;
+  }
+  .key.on { background: linear-gradient(180deg, #3d4350, #22262f); color: var(--cyan); box-shadow: none; transform: translateY(2px); }
+  .key.wide { grid-column: span 1; }
+  .key.lid { border-color: var(--cyan); color: var(--cyan); }
+  .key.bridge { border-color: var(--sodium-dim); color: var(--sodium); }
+  .key.pledge { border-color: var(--gilt); color: var(--gilt); }
+  .key:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .spacer { visibility: hidden; }
+
+  /* ---- control legend + colophon ---- */
+  .legend {
+    width: 100%;
+    max-width: 1152px;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+    gap: 8px 20px;
+    border-top: 1px solid #22262f;
+    padding-block: 14px 0;
+  }
+  .legend dl { margin: 0; display: grid; grid-template-columns: 74px 1fr; gap: 4px 10px; align-items: baseline; }
+  .legend dt {
+    font-family: var(--font-arcade);
+    font-size: 8px;
+    color: var(--cyan);
+    letter-spacing: 0.02em;
+  }
+  .legend dd { margin: 0; color: var(--grey); font-size: 16px; line-height: 1.25; min-width: 0; }
+  .legend h2 {
+    grid-column: 1 / -1;
+    margin: 0 0 2px;
+    font-family: var(--font-arcade);
+    font-size: 9px;
+    color: var(--sodium);
+    letter-spacing: 0.12em;
+  }
+
+  .colophon {
+    width: 100%;
+    max-width: 1152px;
+    min-width: 0;
+    color: var(--dim);
+    font-size: 15px;
+    line-height: 1.45;
+    border-top: 1px solid #22262f;
+    padding-block: 12px 0;
+  }
+  .colophon strong { color: var(--grey); font-weight: normal; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee h1 { text-shadow: none; }
+  }
+</style>
+
+<div class="shell">
+  <div class="marquee">
+    <h1>COUNT BINFACE<em>THE UNFAIR RACE TO WESTMINSTER</em></h1>
+  </div>
+
+  <div class="cabinet">
+    <div class="screen">
+      <canvas id="screen" width="384" height="224" aria-label="Count Binface arcade game screen"></canvas>
+    </div>
+  </div>
+
+  <div class="pad" aria-hidden="true">
+    <div class="dpad">
+      <button type="button" class="key spacer"></button>
+      <button type="button" class="key" data-act="jump">UP</button>
+      <button type="button" class="key spacer"></button>
+      <button type="button" class="key" data-act="left">&#9664;</button>
+      <button type="button" class="key" data-act="down">DUCK</button>
+      <button type="button" class="key" data-act="right">&#9654;</button>
+    </div>
+    <div class="btns">
+      <button type="button" class="key lid" data-act="lid">LID</button>
+      <button type="button" class="key bridge" data-act="bridge">BRIDGE</button>
+      <button type="button" class="key wide" data-act="jump">JUMP</button>
+      <button type="button" class="key pledge" data-act="pledge">PLEDGE</button>
+    </div>
+  </div>
+
+  <div class="legend">
+    <dl>
+      <h2>CONTROLS</h2>
+      <dt>&#9664; &#9654;</dt><dd>Run. Hold <strong>Down</strong> to duck.</dd>
+      <dt>Z &#9650;</dt><dd>Jump. Hold for height.</dd>
+      <dt>X</dt><dd>Tap to parry, hold to shield.</dd>
+      <dt>C</dt><dd>Bridge Bolt. Hold to lay planks.</dd>
+      <dt>ENTER</dt><dd>Policy Pledge, on a full meter.</dd>
+      <dt>P / M</dt><dd>Pause. Mute.</dd>
+    </dl>
+    <dl>
+      <h2>HOW TO WIN</h2>
+      <dt>PARRY</dt><dd>A tap timed to the incoming shot sends it back and deducts from the thrower&rsquo;s war chest. Chip damage will never clear nine million. The parry is the game.</dd>
+      <dt>SHIELD</dt><dd>The lid comes off your head to block. You cannot move, and a hit from behind costs double.</dd>
+      <dt>BRIDGE</dt><dd>Planks are solid from every side. Build one overhead and it becomes cover.</dd>
+    </dl>
+    <dl>
+      <h2>THE COUNT</h2>
+      <dt>ODDS</dt><dd>The final result is a weighted draw. Parry accuracy, punchlines landed and chests emptied all move it. Flawless play tops out near a 40% chance of a close call.</dd>
+      <dt>TRUTH</dt><dd>You cannot win the seat. The unfairness is structural, not arbitrary &mdash; which is the joke, and the point.</dd>
+    </dl>
+  </div>
+
+  <p class="colophon">
+    <strong>A work of political satire.</strong> Count Binface is a real satirical candidate; the rival
+    figures here are caricatures of public political campaigns and their funding, not depictions of real
+    events. Nobody is harmed in this game: you cancel money, dodge headlines, and lose an election.
+    Built as a single-screen arcade cabinet &mdash; 384&times;224, sixteen colours a sprite, four-frame walk cycles.
+  </p>
+</div>
+
+<script src="core.js"></script>
+<script src="content.js"></script>
+<script src="game.js"></script>
+<script>
+  (function () {
+    var canvas = document.getElementById('screen');
+    function boot() {
+      try {
+        window.CB.Display.init(canvas);
+        window.CB.start();
+      } catch (err) {
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0a0c11'; ctx.fillRect(0, 0, 384, 224);
+        ctx.fillStyle = '#e8544a';
+        ctx.font = '8px monospace';
+        ctx.fillText('CABINET FAULT: ' + (err && err.message ? err.message : err), 10, 110);
+        throw err;
+      }
+    }
+    /* Press Start 2P has to be resident before the first HUD frame, or the
+       whole screen measures text in a fallback and the layout jumps. */
+    if (document.fonts && document.fonts.load) {
+      Promise.race([
+        Promise.all([
+          document.fonts.load('8px "Press Start 2P"'),
+          document.fonts.load('16px "VT323"')
+        ]),
+        new Promise(function (r) { setTimeout(r, 2500); })
+      ]).then(boot, boot);
+    } else {
+      boot();
+    }
+  })();
+</script>
