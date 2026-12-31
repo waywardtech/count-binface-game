@@ -43,7 +43,9 @@ life point, and there are only so many planks.
 
 ## Running it locally
 
-No bundler, no dependencies — classic scripts on a `window.CB` namespace.
+No bundler, no dependencies, and no third party — classic scripts on a
+`window.CB` namespace, with both typefaces embedded in the page. Nothing the
+cabinet needs comes from anyone else's server.
 
 ```bash
 python -m http.server 8765
@@ -58,6 +60,7 @@ Then open <http://localhost:8765/>.
 | `content.js` | sprites, palettes, levels, bosses, copy, music |
 | `game.js` | the game itself — player, bosses, stages, blitz, count |
 | `audit.js` + `audit.html` | the test rig (below) |
+| `fonts/` | the two OFL typefaces, and the script that embeds them |
 | `spectrum/` | a real ZX Spectrum 48K port, with its own README |
 
 ## The audit

@@ -11,5 +11,6 @@
 *.tap      binary
 *.bin      binary
 *.z80      binary
+*.woff2    binary
 *.png      binary
 *.gif      binary
